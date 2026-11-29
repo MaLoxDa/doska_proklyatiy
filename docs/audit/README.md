@@ -7,6 +7,24 @@
 `https://doska.localhost` в окне инкогнито. Замеры — Chrome DevTools → Lighthouse, Mode = Navigation,
 Device = Desktop, категории Performance, Accessibility, Best Practices, SEO.
 
+## 0. Скриншоты аудита
+
+Все картинки лежат в папке `docs/audit/screenshots/`. Имя файла фиксированное.
+
+| Файл | Что на нём |
+| --- | --- |
+| `01-docker-ps.png` | вывод `docker ps` (три контейнера запущены) |
+| `02-incognito.png` | сайт, открытый в окне инкогнито |
+| `03-lighthouse-settings.png` | панель Lighthouse: Navigation, Desktop, четыре категории |
+| `04-lh-home.png` | результат Lighthouse для страницы `/` |
+| `05-lh-uslugi.png` | результат для `/uslugi` |
+| `06-lh-uslugi-zashchitnye-obryady.png` | результат для карточки услуги |
+| `07-lh-mastera.png` | результат для `/mastera` |
+| `08-lh-mastera-mariya.png` | результат для карточки мастера |
+| `09-lh-zayavka.png` | результат для `/zayavka` |
+
+Полные HTML-отчёты всех запусков лежат в `docs/audit/reports/`.
+
 ## 1. Список страниц
 
 | Страница | Тип | Как проверяем | Категории Lighthouse |
