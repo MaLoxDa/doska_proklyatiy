@@ -19,9 +19,7 @@ Device = Desktop, категории Performance, Accessibility, Best Practices,
 | `04-lh-home.png` | результат Lighthouse для страницы `/` |
 | `05-lh-uslugi.png` | результат для `/uslugi` |
 | `06-lh-uslugi-zashchitnye-obryady.png` | результат для карточки услуги |
-| `07-lh-mastera.png` | результат для `/mastera` |
-| `08-lh-mastera-mariya.png` | результат для карточки мастера |
-| `09-lh-zayavka.png` | результат для `/zayavka` |
+| `07-lh-zayavka.png` | результат для `/zayavka` |
 
 Полные HTML-отчёты всех запусков лежат в `docs/audit/reports/`.
 
