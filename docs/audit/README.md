@@ -9,17 +9,28 @@ Device = Desktop, категории Performance, Accessibility, Best Practices,
 
 ## 0. Скриншоты аудита
 
-Все картинки лежат в папке `docs/audit/screenshots/`. Имя файла фиксированное.
+Все картинки лежат в папке `docs/audit/screenshots/`.
 
-| Файл | Что на нём |
-| --- | --- |
-| `01-docker-ps.png` | вывод `docker ps` (три контейнера запущены) |
-| `02-incognito.png` | сайт, открытый в окне инкогнито |
-| `03-lighthouse-settings.png` | панель Lighthouse: Navigation, Desktop, четыре категории |
-| `04-lh-home.png` | результат Lighthouse для страницы `/` |
-| `05-lh-uslugi.png` | результат для `/uslugi` |
-| `06-lh-uslugi-zashchitnye-obryady.png` | результат для карточки услуги |
-| `07-lh-zayavka.png` | результат для `/zayavka` |
+### 0.1. Контейнеры запущены (`docker ps`)
+![docker ps](screenshots/01-docker-ps.png)
+
+### 0.2. Сайт в окне инкогнито
+![Инкогнито](screenshots/02-incognito.png)
+
+### 0.3. Настройки Lighthouse
+![Настройки Lighthouse](screenshots/03-lighthouse-settings.png)
+
+### 0.4. Главная страница
+![Главная](screenshots/04-lh-home.png)
+
+### 0.5. Каталог услуг
+![Каталог](screenshots/05-lh-uslugi.png)
+
+### 0.6. Карточка услуги
+![Карточка услуги](screenshots/06-lh-uslugi-zashchitnye-obryady.png)
+
+### 0.7. Страница заявки
+![Заявка](screenshots/07-lh-zayavka.png)
 
 Полные HTML-отчёты всех запусков лежат в `docs/audit/reports/`.
 

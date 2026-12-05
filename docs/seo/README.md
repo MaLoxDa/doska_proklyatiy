@@ -28,7 +28,9 @@
 | `color-contrast` | серый текст `#808090` на фоне `#14141f` даёт контраст ниже 4.5:1 |
 | `errors-in-console` | в консоли ошибки: битый тег `</h1>` в заголовке hero, ссылки-заглушки `href="#"` |
 
-Полный отчёт: `reports/before.html`. Скриншот: `before.png`.
+Полный отчёт: `reports/before.html`.
+
+![Страница до изменений](before.png)
 
 ## 2. Базовые метатеги
 
@@ -138,7 +140,9 @@ Sitemap: https://doska.localhost/sitemap.xml
 `crawlable-anchors`, `is-crawlable`, `robots-txt`, `image-alt`, `hreflang`, `canonical`,
 `structured-data`, `font-size`, `plugins`, `tap-targets`.
 
-Полный отчёт: `reports/after.html`. Скриншот: `after.png`.
+Полный отчёт: `reports/after.html`.
+
+![Страница после изменений](after.png)
 
 ## 9. Как проверить самому
 
