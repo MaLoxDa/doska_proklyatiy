@@ -72,6 +72,18 @@ class OrderCreated(BaseModel):
     id: int
     status: Literal["accepted"] = "accepted"
 
+
+class OrderOut(BaseModel):
+
+    model_config = ConfigDict(extra="ignore")
+
+    id: int
+    name: str = ""
+    email: str = ""
+    message: str = ""
+    service: str = ""
+    status: str = "Ожидает ответа"
+
 class LoginRequest(BaseModel):
 
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
@@ -83,6 +95,7 @@ class LoginResponse(BaseModel):
 
     status: Literal["ok"] = "ok"
     email: EmailStr
+    mode: Literal["supabase", "demo"] = "supabase"
     access_token: str | None = None
     refresh_token: str | None = None
     expires_in: int | None = None

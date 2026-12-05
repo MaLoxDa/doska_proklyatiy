@@ -31,6 +31,16 @@ export function LoginForm() {
         throw new Error(data.detail ?? "Не удалось войти");
       }
 
+      const data = await response.json();
+      try {
+        localStorage.setItem(
+          "doska-user",
+          JSON.stringify({ email: data.email, mode: data.mode ?? "demo" }),
+        );
+      } catch {
+        /* приватный режим браузера — вход всё равно продолжится */
+      }
+
       router.push("/moi-zakazy");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Не удалось войти");

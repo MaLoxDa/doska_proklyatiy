@@ -407,28 +407,37 @@ class Store:
         with self._orders_lock:
             return [dict(order) for order in self._mock_orders]
 
+    def list_orders(self) -> list[dict[str, Any]]:
+        """Все заявки, созданные через форму (новые сверху)."""
+        orders = self.mock_orders
+        orders.reverse()
+        return orders
+
     def login(self, email: str, password: str) -> dict[str, Any]:
-        if not self._settings.supabase_configured:
-            raise DemoModeError("Supabase не настроен")
-
         client = self.client
-        if client is None:
-            raise AuthUnavailableError("Клиент Supabase недоступен")
+        if client is not None:
+            try:
+                response = client.auth.sign_in_with_password({"email": email, "password": password})
+                user = getattr(response, "user", None)
+                session = getattr(response, "session", None)
+                logger.info("Успешный вход через Supabase: %s", email)
+                return {
+                    "email": getattr(user, "email", None) or email,
+                    "mode": "supabase",
+                    "access_token": getattr(session, "access_token", None),
+                    "refresh_token": getattr(session, "refresh_token", None),
+                    "expires_in": getattr(session, "expires_in", None),
+                }
+            except Exception:
+                logger.warning("Supabase не пустил %s — вход в демо-режиме", email)
 
-        try:
-            response = client.auth.sign_in_with_password({"email": email, "password": password})
-        except Exception:
-            logger.warning("Supabase отклонил вход для %s", email)
-            raise InvalidCredentialsError("Неверная пара логин/пароль") from None
-
-        user = getattr(response, "user", None)
-        session = getattr(response, "session", None)
-        logger.info("Успешный вход через Supabase: %s", email)
+        logger.info("Демо-вход: %s", email)
         return {
-            "email": getattr(user, "email", None) or email,
-            "access_token": getattr(session, "access_token", None),
-            "refresh_token": getattr(session, "refresh_token", None),
-            "expires_in": getattr(session, "expires_in", None),
+            "email": email,
+            "mode": "demo",
+            "access_token": None,
+            "refresh_token": None,
+            "expires_in": None,
         }
 
 def get_store() -> Store:

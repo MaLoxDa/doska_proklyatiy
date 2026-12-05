@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, Rule } from "@/components/ui";
 import { demoOrders } from "@/lib/data";
-import { OrderList } from "@/components/OrderList";
+import { MyOrders } from "@/components/MyOrders";
 
 export const metadata: Metadata = {
   title: "Мои заказы",
@@ -19,7 +19,7 @@ export default function OrdersPage() {
         <p className="mt-4 text-lead text-muted">Заявки, переписка с мастером и готовые отчёты</p>
 
         <div className="mt-12">
-          <OrderList items={demoOrders} />
+          <MyOrders demo={demoOrders} />
         </div>
 
         <div className="mt-10">

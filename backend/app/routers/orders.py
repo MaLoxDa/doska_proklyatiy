@@ -4,12 +4,20 @@ import logging
 
 from fastapi import APIRouter, Depends, status
 
-from ..schemas import ErrorResponse, OrderCreate, OrderCreated
+from ..schemas import ErrorResponse, OrderCreate, OrderCreated, OrderOut
 from ..store import Store, get_store
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/orders", tags=["orders"])
+
+@router.get(
+    "",
+    response_model=list[OrderOut],
+    summary="Список заявок",
+)
+def list_orders(store: Store = Depends(get_store)) -> list[OrderOut]:
+    return [OrderOut(**order) for order in store.list_orders()]
 
 @router.post(
     "",
