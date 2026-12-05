@@ -21,6 +21,11 @@ const tabs = [
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "/api";
 
+function serviceHref(raw: string): string {
+  const found = services.find((service) => service.title === raw || service.slug === raw);
+  return found ? `/uslugi/` + found.slug : `/uslugi`;
+}
+
 function serviceTitle(slug: string): string {
   return services.find((service) => service.slug === slug)?.title ?? slug;
 }
@@ -53,8 +58,8 @@ export function MyOrders({ demo }: { demo: Order[] }) {
       master: "—",
       status: order.status,
       statusKey: "waiting" as const,
-      action: "Открыть",
-      href: "/zayavka",
+      action: "К услуге",
+      href: serviceHref(order.service),
       live: true,
     })),
     ...demo.map((order) => ({
@@ -129,7 +134,7 @@ export function MyOrders({ demo }: { demo: Order[] }) {
                     {row.service}
                   </Link>
                   <span className="mt-1 block text-ui text-muted">
-                    Заявка № {row.id}
+                    Заявка № {row.live ? String(row.id).slice(0, 8) : row.id}
                     {row.live ? " · новая" : ""}
                   </span>
                 </td>

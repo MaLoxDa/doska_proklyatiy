@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import threading
 from typing import Any
 
@@ -175,6 +176,14 @@ KNOWN_SERVICE_SLUGS: frozenset[str] = frozenset(service["slug"] for service in M
 SERVICES_TABLE = "services"
 MASTERS_TABLE = "masters"
 ORDERS_TABLE = "orders"
+_STATUS_LABELS = {
+    "new": "Ожидает ответа",
+    "in_progress": "В работе",
+    "completed": "Завершён",
+    "cancelled": "Отменён",
+}
+USERS_TABLE = "users"
+MESSAGES_TABLE = "messages"
 
 _FIRST_MOCK_ORDER_ID = 101
 
@@ -187,6 +196,11 @@ class AuthUnavailableError(RuntimeError):
 class InvalidCredentialsError(RuntimeError):
     pass
 
+def _normalize_title(value: str) -> str:
+    text = value.lower().replace("ё", "е")
+    text = re.sub(r"\bпо\b", " ", text)
+    text = re.sub(r"[^а-яa-z0-9 ]+", " ", text)
+    return " ".join(text.split())
 def _slugify(value: str) -> str:
     table = str.maketrans(
         "абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
@@ -240,8 +254,9 @@ def _service_payload(row: dict[str, Any], master_slugs: dict[Any, str] | None = 
         "masterSlug": master_slug,
     }
 
-def _master_payload(row: dict[str, Any]) -> dict[str, Any] | None:
-    name = str(row.get("name") or row.get("full_name") or "").strip()
+def _master_payload(row: dict[str, Any], users: dict[Any, dict[str, Any]] | None = None) -> dict[str, Any] | None:
+    user = (users or {}).get(row.get("user_id"), {})
+    name = str(row.get("name") or row.get("full_name") or user.get("full_name") or "").strip()
     slug = row.get("slug") or (_slugify(name) if name else "") or (
         f"master-{row['id']}" if row.get("id") is not None else ""
     )
@@ -358,7 +373,15 @@ class Store:
         rows = self._select(MASTERS_TABLE)
         if rows is None:
             return [dict(master) for master in MOCK_MASTERS]
-        masters = [payload for row in rows if (payload := _master_payload(row))]
+        users: dict[Any, dict[str, Any]] = {}
+        client = self.client
+        if client is not None:
+            try:
+                user_rows = client.table(USERS_TABLE).select("id,email,full_name").execute().data or []
+                users = {user["id"]: user for user in user_rows}
+            except Exception:
+                logger.exception("Не удалось прочитать таблицу users — имена мастеров будут пустыми")
+        masters = [payload for row in rows if (payload := _master_payload(row, users))]
         if not masters:
             logger.warning("Таблица masters пуста — отдаём встроенных мок-мастеров")
             return [dict(master) for master in MOCK_MASTERS]
@@ -379,13 +402,9 @@ class Store:
         client = self.client
         if client is not None:
             try:
-                response = client.table(ORDERS_TABLE).insert(row).execute()
-                created = (response.data or [{}])[0]
-                order_id = created.get("id")
-                if order_id is None:
-                    raise ValueError("Supabase не вернул id созданной заявки")
+                order_id = self._create_db_order(client, row)
                 logger.info("Заявка #%s сохранена в Supabase (услуга %s)", order_id, row["service"])
-                return int(order_id)
+                return order_id
             except Exception:
                 logger.exception(
                     "Не удалось сохранить заявку в Supabase — пишем во встроенное хранилище"
@@ -394,6 +413,58 @@ class Store:
         order_id = self._create_mock_order(row)
         logger.info("Заявка #%s сохранена в мок-хранилище (услуга %s)", order_id, row["service"])
         return order_id
+
+    def _create_db_order(self, client: Any, row: dict[str, Any]) -> int:
+        service_rows = client.table(SERVICES_TABLE).select("id,title").execute().data or []
+        wanted = _normalize_title(
+            next(
+                (service["title"] for service in MOCK_SERVICES if service["slug"] == row["service"]),
+                row["service"],
+            )
+        )
+        service_id = None
+        for service in service_rows:
+            title = _normalize_title(str(service.get("title", "")))
+            if title == wanted or title.startswith(wanted) or wanted.startswith(title):
+                service_id = service["id"]
+                break
+        if service_id is None:
+            raise ValueError(f"Услуга {row['service']} не найдена в таблице services")
+
+        user_rows = (
+            client.table(USERS_TABLE)
+            .select("id,email")
+            .eq("email", row["email"])
+            .execute()
+            .data
+            or []
+        )
+        if user_rows:
+            user_id = user_rows[0]["id"]
+        else:
+            created_user = (
+                client.table(USERS_TABLE)
+                .insert({"email": row["email"], "full_name": row["name"], "role": "client"})
+                .execute()
+                .data
+                or []
+            )
+            user_id = created_user[0]["id"]
+
+        created_order = (
+            client.table(ORDERS_TABLE)
+            .insert({"client_id": user_id, "service_id": service_id, "status": "new"})
+            .execute()
+            .data
+            or []
+        )
+        order_id = created_order[0]["id"]
+
+        client.table(MESSAGES_TABLE).insert(
+            {"order_id": order_id, "sender_id": user_id, "text": row["message"]}
+        ).execute()
+
+        return str(order_id)
 
     def _create_mock_order(self, row: dict[str, Any]) -> int:
         with self._orders_lock:
@@ -408,7 +479,60 @@ class Store:
             return [dict(order) for order in self._mock_orders]
 
     def list_orders(self) -> list[dict[str, Any]]:
-        """Все заявки, созданные через форму (новые сверху)."""
+        client = self.client
+        if client is not None:
+            try:
+                orders = (
+                    client.table(ORDERS_TABLE)
+                    .select("id,client_id,service_id,status")
+                    .order("id", desc=True)
+                    .limit(50)
+                    .execute()
+                    .data
+                    or []
+                )
+                if orders:
+                    users = {
+                        user["id"]: user
+                        for user in (
+                            client.table(USERS_TABLE)
+                            .select("id,email,full_name")
+                            .execute()
+                            .data
+                            or []
+                        )
+                    }
+                    services = {
+                        service["id"]: service
+                        for service in (
+                            client.table(SERVICES_TABLE).select("id,title").execute().data or []
+                        )
+                    }
+                    messages: dict[Any, str] = {}
+                    for message in (
+                        client.table(MESSAGES_TABLE)
+                        .select("order_id,text")
+                        .execute()
+                        .data
+                        or []
+                    ):
+                        messages.setdefault(message["order_id"], message["text"])
+
+                    return [
+                        {
+                            "id": order["id"],
+                            "name": (users.get(order.get("client_id")) or {}).get("full_name") or "",
+                            "email": (users.get(order.get("client_id")) or {}).get("email") or "",
+                            "message": messages.get(order["id"], ""),
+                            "service": (services.get(order.get("service_id")) or {}).get("title") or "",
+                            "status": _STATUS_LABELS.get(str(order.get("status")), "Ожидает ответа"),
+                        }
+                        for order in orders
+                    ]
+                return []
+            except Exception:
+                logger.exception("Не удалось прочитать заявки из Supabase — отдаём локальные")
+
         orders = self.mock_orders
         orders.reverse()
         return orders

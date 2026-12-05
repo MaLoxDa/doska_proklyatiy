@@ -69,7 +69,7 @@ class OrderCreate(BaseModel):
 
 class OrderCreated(BaseModel):
 
-    id: int
+    id: str | int
     status: Literal["accepted"] = "accepted"
 
 
@@ -77,7 +77,7 @@ class OrderOut(BaseModel):
 
     model_config = ConfigDict(extra="ignore")
 
-    id: int
+    id: str | int
     name: str = ""
     email: str = ""
     message: str = ""
