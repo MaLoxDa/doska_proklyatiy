@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Container, Rule, SectionTitle, Tabs } from "@/components/ui";
+import { Container, Rule, SectionTitle } from "@/components/ui";
 import { services } from "@/lib/data";
+import { ServiceCatalog } from "@/components/ServiceCatalog";
 
 export const metadata: Metadata = {
   title: "Доска проклятий — ритуалы и консультации",
@@ -52,25 +53,8 @@ export default function HomePage() {
             <span id="services-title">Услуги</span>
           </SectionTitle>
           <div className="mt-6">
-            <Tabs items={["Все услуги", "Ритуалы", "Консультации", "Амулеты"]} />
+            <ServiceCatalog items={services} limit={4} />
           </div>
-          <ul className="mt-2">
-            {services.slice(0, 4).map((service) => (
-              <li key={service.slug} className="border-b border-line">
-                <div className="grid gap-1 py-7 sm:grid-cols-[1fr_1.6fr_auto] sm:items-center sm:gap-6">
-                  <h3 className="text-h4 text-text">
-                    <Link href={`/uslugi/${service.slug}`} className="transition-colors hover:text-link">
-                      {service.title}
-                    </Link>
-                  </h3>
-                  <p className="text-base2 text-muted">{service.short}</p>
-                  <Link href={`/uslugi/${service.slug}`} className="text-ui text-link hover:underline">
-                    Подробнее
-                  </Link>
-                </div>
-              </li>
-            ))}
-          </ul>
           <p className="mt-6 text-ui text-muted">
             <Link href="/uslugi" className="text-link hover:underline">
               Смотреть все услуги
@@ -91,9 +75,12 @@ export default function HomePage() {
                   {i > 0 ? (
                     <span aria-hidden="true" className="hidden h-px w-full max-w-[124px] justify-self-center bg-line sm:block" />
                   ) : null}
-                  <div className="flex h-[46px] items-center justify-center rounded bg-accent px-4 text-center text-ui text-white">
+                  <Link
+                    href="/zayavka"
+                    className="flex h-[46px] items-center justify-center rounded bg-accent px-4 text-center text-ui text-white transition-colors hover:bg-[#8a67c2]"
+                  >
                     {step}
-                  </div>
+                  </Link>
                 </li>
               ))}
             </ol>

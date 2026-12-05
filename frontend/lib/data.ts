@@ -176,8 +176,63 @@ export const publicRoutes: string[] = [
   "/zayavka/",
 ];
 
-export const demoOrders = [
-  { id: 104, service: "Защитные обряды", master: "Алексей", status: "Ожидает ответа", action: "Открыть" },
-  { id: 98, service: "Консультация по Таро", master: "Мария", status: "В работе", action: "Написать" },
-  { id: 86, service: "Денежный ритуал", master: "Елена", status: "Завершён", action: "Смотреть отчёт" },
+export type Order = {
+  id: number;
+  service: string;
+  serviceSlug: string;
+  master: string;
+  masterSlug: string;
+  status: string;
+  statusKey: "waiting" | "work" | "done";
+  date: string;
+  action: string;
+  request: string;
+  answer: string;
+};
+
+export const demoOrders: Order[] = [
+  {
+    id: 104,
+    service: "Защитные обряды",
+    serviceSlug: "zashchitnye-obryady",
+    master: "Алексей",
+    masterSlug: "aleksey",
+    status: "Ожидает ответа",
+    statusKey: "waiting",
+    date: "12 ноября 2026",
+    action: "Открыть",
+    request: "Нужна защита для квартиры: кажется, что после ремонта у соседей стало тяжело дома.",
+    answer: "Заявка получена. Мастер ответит в течение рабочего дня и предложит формат работы.",
+  },
+  {
+    id: 98,
+    service: "Консультация по Таро",
+    serviceSlug: "konsultaciya-po-taro",
+    master: "Мария",
+    masterSlug: "mariya",
+    status: "В работе",
+    statusKey: "work",
+    date: "5 ноября 2026",
+    action: "Написать",
+    request: "Не могу решиться на смену работы: хочу понять, стоит ли уходить из компании.",
+    answer: "Мастер назначил расклад на пятницу. Можно задать уточняющие вопросы в переписке.",
+  },
+  {
+    id: 86,
+    service: "Денежный ритуал",
+    serviceSlug: "denezhnye-ritualy",
+    master: "Елена",
+    masterSlug: "elena",
+    status: "Завершён",
+    statusKey: "done",
+    date: "18 октября 2026",
+    action: "Смотреть отчёт",
+    request: "Долги по кредитам, хочу стабилизировать доход и закрыть часть обязательств.",
+    answer: "Работа завершена. Мастер прислал отчёт: что сделано, что делать в течение месяца и когда повторить.",
+  },
 ];
+
+export function getOrder(id: number): Order | undefined {
+  return demoOrders.find((order) => order.id === id);
+}
+

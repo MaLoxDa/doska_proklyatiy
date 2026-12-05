@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Container, Tabs } from "@/components/ui";
+import { Container } from "@/components/ui";
 import { masters } from "@/lib/data";
+import { MasterCatalog } from "@/components/MasterCatalog";
 
 export const metadata: Metadata = {
   title: "Мастера",
@@ -18,29 +18,8 @@ export default function MastersPage() {
         <p className="mt-4 text-lead text-muted">Выберите, к кому обратиться</p>
 
         <div className="mt-12">
-          <Tabs items={["Все мастера", "Ритуалы", "Консультации"]} />
+          <MasterCatalog items={masters} />
         </div>
-
-        <ul className="mt-2">
-          {masters.map((master) => (
-            <li key={master.slug} className="border-b border-line">
-              <div className="grid gap-2 py-8 sm:grid-cols-[1fr_1.6fr_auto] sm:items-start sm:gap-6">
-                <div>
-                  <h2 className="text-[26px] text-text">
-                    <Link href={`/mastera/${master.slug}`} className="transition-colors hover:text-link">
-                      {master.name}
-                    </Link>
-                  </h2>
-                  <p className="mt-2 text-base2 text-muted">{master.specialization}</p>
-                </div>
-                <p className="text-lead text-muted">{master.description}</p>
-                <Link href={`/mastera/${master.slug}`} className="text-ui text-link hover:underline">
-                  Обратиться
-                </Link>
-              </div>
-            </li>
-          ))}
-        </ul>
 
         <p className="py-12 text-ui text-muted">Условия и стоимость можно обсудить с мастером до оплаты</p>
       </div>

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Container, Tabs } from "@/components/ui";
+import { Container } from "@/components/ui";
 import { services } from "@/lib/data";
+import { ServiceCatalog } from "@/components/ServiceCatalog";
 
 export const metadata: Metadata = {
   title: "Услуги",
@@ -28,32 +29,8 @@ export default function ServicesPage() {
         </p>
 
         <div className="mt-12">
-          <Tabs items={["Все услуги", "Ритуалы", "Консультации", "Амулеты"]} />
+          <ServiceCatalog items={services} />
         </div>
-
-        <ul className="mt-2">
-          {services.map((service) => (
-            <li key={service.slug} className="border-b border-line">
-              <div className="grid gap-1 py-7 sm:grid-cols-[1fr_1.6fr_auto] sm:items-center sm:gap-6">
-                <div>
-                  <h2 className="text-h4 text-text">
-                    <Link href={`/uslugi/${service.slug}`} className="transition-colors hover:text-link">
-                      {service.title}
-                    </Link>
-                  </h2>
-                  <p className="mt-1 text-base2 text-muted">{service.category}</p>
-                </div>
-                <p className="text-base2 text-muted">{service.short}</p>
-                <div className="flex items-center gap-6">
-                  <span className="text-ui text-muted">{service.price}</span>
-                  <Link href={`/uslugi/${service.slug}`} className="text-ui text-link hover:underline">
-                    Подробнее
-                  </Link>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
 
         <p className="py-10 text-ui text-muted">
           Условия и стоимость можно обсудить с мастером до оплаты.
