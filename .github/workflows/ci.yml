@@ -12,7 +12,7 @@ env:
 
 jobs:
   frontend:
-    name: Фронтенд: lint, типы, сборка
+    name: "Фронтенд: lint, типы, сборка"
     runs-on: ubuntu-latest
 
     steps:
@@ -46,7 +46,7 @@ jobs:
         run: npm run build
 
   backend:
-    name: Бэкенд: тесты API
+    name: "Бэкенд: тесты API"
     runs-on: ubuntu-latest
 
     steps:
