@@ -13,6 +13,6 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
     sitemap: `${site.url}/sitemap.xml`,
-    host: site.url,
+    // Директиву Host Яндекс не поддерживает с 2018 года, поэтому её нет.
   };
 }

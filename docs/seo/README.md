@@ -79,7 +79,6 @@ Allow: /
 Disallow: /moi-zakazy
 Disallow: /api/
 
-Host: https://doska.localhost
 Sitemap: https://doska.localhost/sitemap.xml
 ```
 
