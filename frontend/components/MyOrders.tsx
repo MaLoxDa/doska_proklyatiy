@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { services, type Order } from "@/lib/data";
 
 type ApiOrder = {
@@ -31,25 +32,45 @@ function serviceTitle(slug: string): string {
 }
 
 export function MyOrders({ demo }: { demo: Order[] }) {
+  const router = useRouter();
   const [active, setActive] = useState<(typeof tabs)[number]["key"]>("all");
   const [live, setLive] = useState<ApiOrder[]>([]);
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(true);
+  const [signedIn, setSignedIn] = useState(false);
 
   useEffect(() => {
+    let savedEmail = "";
     try {
       const saved = JSON.parse(localStorage.getItem("doska-user") ?? "null");
-      if (saved?.email) setEmail(saved.email);
+      if (typeof saved?.email === "string") savedEmail = saved.email;
     } catch {
-      setEmail("");
+      savedEmail = "";
     }
 
-    fetch(`${API}/orders`)
+    if (!savedEmail) {
+      setLoading(false);
+      router.replace("/vhod");
+      return;
+    }
+
+    setEmail(savedEmail);
+    setSignedIn(true);
+
+    fetch(`${API}/orders?email=${encodeURIComponent(savedEmail)}`)
       .then((response) => (response.ok ? response.json() : []))
       .then((data) => setLive(Array.isArray(data) ? data : []))
       .catch(() => setLive([]))
       .finally(() => setLoading(false));
-  }, []);
+  }, [router]);
+
+  if (!signedIn) {
+    return (
+      <p className="text-ui text-muted">
+        {loading ? "Проверяем вход…" : "Перенаправляем на страницу входа…"}
+      </p>
+    );
+  }
 
   const rows = [
     ...live.map((order) => ({

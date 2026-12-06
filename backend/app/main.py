@@ -55,18 +55,60 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     yield
     logger.info("Остановка API")
 
+FIELD_LABELS = {
+    "body": "Запрос",
+    "name": "Имя",
+    "email": "Почта",
+    "message": "Запрос",
+    "service": "Услуга",
+    "consent": "Согласие",
+}
+
+def _characters_word(count: object) -> str:
+    """Согласует слово «символ» с числом: 1 символ, 2 символа, 10 символов."""
+    try:
+        number = int(count)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return "символов"
+    if number % 10 == 1 and number % 100 != 11:
+        return "символ"
+    if 2 <= number % 10 <= 4 and not 12 <= number % 100 <= 14:
+        return "символа"
+    return "символов"
+
+def _ru_message(error: dict) -> str:
+    """Переводит типовые сообщения pydantic, чтобы клиент видел понятный текст."""
+    message = str(error.get("msg", "Некорректное значение"))
+    context = error.get("ctx") or {}
+    if message.startswith("String should have at least"):
+        count = context.get("min_length")
+        return f"минимум {count} {_characters_word(count)}"
+    if message.startswith("String should have at most"):
+        count = context.get("max_length")
+        return f"не больше {count} {_characters_word(count)}"
+    if "not a valid email address" in message:
+        return "некорректный адрес электронной почты"
+    if message == "Field required":
+        return "обязательное поле"
+    if "valid boolean" in message:
+        return "нужно подтвердить согласие"
+    return message.removeprefix("Value error, ")
+
 def _validation_detail(exc: RequestValidationError) -> tuple[str, list[dict]]:
     errors: list[dict] = []
     for error in exc.errors():
         location = [str(part) for part in error.get("loc", ()) if part not in ("body", "query")]
+        field = ".".join(location) or "body"
         errors.append(
             {
-                "field": ".".join(location) or "body",
-                "message": error.get("msg", "Некорректное значение"),
+                "field": field,
+                "message": _ru_message(error),
                 "type": error.get("type", "value_error"),
             }
         )
-    detail = "; ".join(f"{item['field']}: {item['message']}" for item in errors)
+    detail = "; ".join(
+        f"{FIELD_LABELS.get(item['field'], item['field'])}: {item['message']}" for item in errors
+    )
     return detail or "Некорректные данные запроса", errors
 
 def create_app() -> FastAPI:

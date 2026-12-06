@@ -79,12 +79,13 @@ Allow: /
 Disallow: /moi-zakazy
 Disallow: /api/
 
-Host: https://doska.localhost
 Sitemap: https://doska.localhost/sitemap.xml
 ```
 
 - `Allow: /` открывает весь сайт, `Disallow` закрывает личный кабинет и ответы API;
-- личный кабинет дополнительно требует авторизации, а не только закрыт в `robots.txt`;
+- личный кабинет дополнительно закрыт входом: страница проверяет сохранённую сессию и
+  без неё перенаправляет на `/vhod` (проверка клиентская — сайт статический, настоящая
+  проверка прав была бы на сервере);
 - `Sitemap:` указан и файл существует (иначе директиву ставить нельзя);
 - устаревшие `Crawl-delay` не добавлялись; кириллицы в путях нет.
 - Для API дополнительно отдаётся заголовок `X-Robots-Tag: noindex, nofollow` (см. пункт 6).
@@ -94,9 +95,15 @@ Sitemap: https://doska.localhost/sitemap.xml
 Файл собирается приложением (`frontend/out/sitemap.xml`), открывается по адресу
 `https://doska.localhost/sitemap.xml` с кодом 200, содержит **13 абсолютных URL**:
 
-`/`, `/uslugi/`, `/uslugi/lyubovnaya-magiya/`, `/uslugi/denezhnye-ritualy/`, `/uslugi/zashchitnye-obryady/`,
-`/uslugi/snyatie-proklyatiy/`, `/uslugi/konsultaciya-po-taro/`, `/uslugi/amulet-obereg/`, `/mastera/`,
-`/mastera/mariya/`, `/mastera/aleksey/`, `/mastera/elena/`, `/zayavka/`.
+`/`, `/uslugi`, `/uslugi/lyubovnaya-magiya`, `/uslugi/denezhnye-ritualy`, `/uslugi/zashchitnye-obryady`,
+`/uslugi/snyatie-proklyatiy`, `/uslugi/konsultaciya-po-taro`, `/uslugi/amulet-obereg`, `/mastera`,
+`/mastera/mariya`, `/mastera/aleksey`, `/mastera/elena`, `/zayavka`.
+
+Адреса записаны без завершающего слеша, потому что сборка идёт с `trailingSlash: false`:
+в `out/` лежат файлы `uslugi.html`, а от каталога остаётся пустая папка `uslugi/` без
+`index.html`. Из-за этого запрос `/uslugi/` сервер отдаёт как **403 Forbidden**, хотя
+`/uslugi` открывается нормально. В карту попадает ровно та форма адреса, которая
+открывается и совпадает с `canonical` на странице.
 
 В карту не попали страницы с `noindex` (`/vhod`, `/moi-zakazy`, `/zayavka/otpravleno`, страница 404)
 и служебные адреса `/api/`. Все адреса абсолютные и отдают код 200.
@@ -112,8 +119,10 @@ Sitemap: https://doska.localhost/sitemap.xml
 | `/api/*` | заголовок `X-Robots-Tag: noindex, nofollow` | ответы API не индексируются |
 
 Важно: страницы, которые нужно убрать из поиска, не закрыты одновременно в `robots.txt` и `noindex`
-(это противоречие из методички): `/vhod` только с `noindex`, `/moi-zakazy` — с `Disallow` **и** `noindex`,
-потому что доступ к нему требует входа, а поисковик без авторизации увидит редирект.
+(это противоречие из методички): `/vhod` только с `noindex`. У `/moi-zakazy` стоят и `Disallow`,
+и `noindex`: раздел закрыт от сканирования, но если ссылка на него когда-нибудь попадёт в индекс
+извне, `noindex` не даст ей закрепиться. Без входа страница не показывает заказы — она
+перенаправляет на `/vhod`.
 
 ## 7. Внутренняя оптимизация
 
@@ -146,7 +155,7 @@ Sitemap: https://doska.localhost/sitemap.xml
 
 ## 9. Как проверить самому
 
-1. `docker compose up --build -d` в папке `doska-proklyatiy-deploy/`.
+1. `docker compose up --build -d` в папке `deploy/`.
 2. Открыть `https://doska.localhost/robots.txt` и `https://doska.localhost/sitemap.xml` — должны открываться,
    а не показывать главную и не давать 404.
 3. `Ctrl+U` на главной: `lang`, `charset`, `viewport`, `title`, `description`, `canonical` должны быть
