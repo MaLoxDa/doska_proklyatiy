@@ -37,19 +37,19 @@
 ## 5. Скриншоты
 
 ### 5.1. Вывод команды `docker compose ps`
-![docker compose ps](../doska-proklyatiy-deploy-screenshots/docker-compose-ps.png)
+![docker compose ps](screenshots/docker-compose-ps.png)
 
 ### 5.2. Страница проекта с замком HTTPS
-![Сайт с HTTPS](../doska-proklyatiy-deploy-screenshots/https-site.png)
+![Сайт с HTTPS](screenshots/https-site.png)
 
 ### 5.3. Вкладка Network с запросом к API и заголовками
-![Network API](../doska-proklyatiy-deploy-screenshots/network-api.png)
+![Network API](screenshots/network-api.png)
 
 ### 5.4. Список контейнеров
-![Контейнеры](../doska-proklyatiy-deploy-screenshots/docker-ps.png)
+![Контейнеры](screenshots/docker-ps.png)
 
 ### 5.5. Успешное выполнение workflow GitHub Actions
-![GitHub Actions](../doska-proklyatiy-deploy-screenshots/github-actions.png)
+![GitHub Actions](screenshots/github-actions.png)
 
 ## 6. Список ошибок и способы их устранения
 

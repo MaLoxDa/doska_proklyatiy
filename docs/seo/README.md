@@ -146,7 +146,7 @@ Sitemap: https://doska.localhost/sitemap.xml
 
 ## 9. Как проверить самому
 
-1. `docker compose up --build -d` в папке `doska-proklyatiy-deploy/`.
+1. `docker compose up --build -d` в папке `deploy/`.
 2. Открыть `https://doska.localhost/robots.txt` и `https://doska.localhost/sitemap.xml` — должны открываться,
    а не показывать главную и не давать 404.
 3. `Ctrl+U` на главной: `lang`, `charset`, `viewport`, `title`, `description`, `canonical` должны быть
