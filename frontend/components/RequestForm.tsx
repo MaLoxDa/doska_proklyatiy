@@ -113,9 +113,15 @@ export function RequestForm() {
             name="message"
             rows={5}
             required
+            minLength={10}
+            maxLength={2000}
+            aria-describedby="message-hint"
             placeholder="Кратко опишите ситуацию"
             className="field mt-3 resize-y"
           />
+          <p id="message-hint" className="mt-2 text-ui text-muted">
+            Не короче 10 символов — чтобы мастер понял, с чем работать.
+          </p>
         </div>
 
         <div className="mt-6 flex items-start gap-3">
