@@ -7,9 +7,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
 
   return publicRoutes.map((route) => {
-    const path = route === "/" ? "" : route.replace(/\/$/, "");
+    // Сборка идёт с trailingSlash: false, поэтому в out/ лежат файлы вида uslugi.html.
+    // Адрес со слешем на конце (uslugi/) такой сервер отдаёт как 404 — в карту
+    // попадает та форма, которая реально открывается и совпадает с canonical.
+    const path = route === "/" ? "/" : route.replace(/\/+$/, "");
     return {
-      url: `${site.url}${path}/`.replace(/\/+$/, "/"),
+      url: `${site.url}${path}`,
       lastModified,
       changeFrequency: route === "/" ? "weekly" : "monthly",
       priority: route === "/" ? 1 : 0.7,
