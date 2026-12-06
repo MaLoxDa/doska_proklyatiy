@@ -1,5 +1,32 @@
 # Отчет по развертыванию проекта «Доска проклятий»
 
+Основной проект: https://github.com/MaLoxDa/doska_proklyatiy
+
+Репозиторий деплоя: https://github.com/MaLoxDa/doska-proklyatiy-deploy
+
+## 0. Как эти репозитории связаны
+
+Исходники фронтенда, бэкенда и тесты лежат в основном проекте. В этом репозитории —
+только то, что нужно для развёртывания: `docker-compose.yml`, конфиг nginx, скриншоты и этот отчёт.
+
+`docker-compose.yml` собирает образы из основного проекта, поэтому по умолчанию ожидает,
+что он склонирован уровнем выше (папка `deploy` внутри проекта). Если репозиторий деплоя
+лежит отдельно, укажите путь к проекту переменной `PROJECT_PATH`:
+
+```
+work/
+  doska_proklyatiy/          основной проект (frontend, backend, .env)
+  doska-proklyatiy-deploy/   этот репозиторий
+```
+
+```bash
+cd doska-proklyatiy-deploy
+PROJECT_PATH=../doska_proklyatiy docker compose up --build -d
+```
+
+В Windows PowerShell переменная задаётся так:
+`$env:PROJECT_PATH="..\doska_proklyatiy"; docker compose up --build -d`
+
 ## 1. Схема архитектуры проекта
 
 Архитектура построена по схеме «фронтенд и бэкенд отдельно» с обратным прокси:

@@ -1,9 +1,14 @@
 name: doska-proklyatiy
 
+# Где лежит основной проект (папки frontend, backend и файл .env).
+# По умолчанию — уровнем выше, то есть этот репозиторий склонирован внутрь
+# проекта. Если он лежит отдельно, рядом с проектом, запускайте так:
+#   PROJECT_PATH=../doska_proklyatiy docker compose up --build -d
+
 services:
   frontend:
     build:
-      context: ../frontend
+      context: ${PROJECT_PATH:-..}/frontend
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://doska.localhost}
@@ -18,7 +23,7 @@ services:
 
   backend:
     build:
-      context: ../backend
+      context: ${PROJECT_PATH:-..}/backend
       dockerfile: Dockerfile
     image: ghcr.io/maloxda/doska-proklyatiy-backend:${TAG:-local}
     container_name: doska-backend
@@ -29,7 +34,7 @@ services:
       # через ${...} нельзя: пустая переменная хоста перекрыла бы .env,
       # и бэкенд молча уходил бы в мок-режим.
     env_file:
-      - ../.env
+      - ${PROJECT_PATH:-..}/.env
     expose:
       - "8000"
     healthcheck:

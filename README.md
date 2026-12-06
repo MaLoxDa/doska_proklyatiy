@@ -10,6 +10,10 @@
 и обсуждает запрос с мастером. В проекте есть каталог услуг, карточки мастеров, форма заявки,
 личный кабинет и API.
 
+Репозиторий проекта: https://github.com/MaLoxDa/doska_proklyatiy
+
+Репозиторий деплоя: https://github.com/MaLoxDa/doska-proklyatiy-deploy
+
 ![Главная страница проекта](deploy/screenshots/https-site.png)
 
 ## Стек
@@ -104,7 +108,7 @@ docker compose ps
 | Занятие | Отчёт |
 | --- | --- |
 | 70–71. SEO: метатеги, заголовки, robots.txt, sitemap.xml | [docs/seo/README.md](docs/seo/README.md) |
-| 18. Деплой: серверы, SSL, домен, CI/CD | [deploy/README.md](deploy/README.md) |
+| 18. Деплой: серверы, SSL, домен, CI/CD | https://github.com/MaLoxDa/doska-proklyatiy-deploy (копия — `deploy/`) |
 | 79–80. SEO и аналитика: Lighthouse, Core Web Vitals | [docs/audit/README.md](docs/audit/README.md) |
 
 Версии отчётов в Word — в папке `docs/reports/`.
