@@ -18,10 +18,18 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { extname } from "node:path";
 
-const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
-const files = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" })
-  .split("\0")
-  .filter(Boolean);
+let root;
+let files;
+try {
+  root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
+  files = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" })
+    .split("\0")
+    .filter(Boolean);
+} catch (error) {
+  console.error("Нужен установленный git: скрипт проверяет только отслеживаемые файлы.");
+  console.error(String(error.message ?? error));
+  process.exit(1);
+}
 
 const problems = [];
 

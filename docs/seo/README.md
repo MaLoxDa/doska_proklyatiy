@@ -101,8 +101,9 @@ Sitemap: https://doska.localhost/sitemap.xml
 `/mastera/mariya`, `/mastera/aleksey`, `/mastera/elena`, `/zayavka`.
 
 Адреса записаны без завершающего слеша, потому что сборка идёт с `trailingSlash: false`:
-в `out/` лежат файлы `uslugi.html`, а не каталоги `uslugi/index.html`. Запрос `/uslugi/`
-такой сервер отдал бы как 404, поэтому карта содержит ровно ту форму адреса, которая
+в `out/` лежат файлы `uslugi.html`, а от каталога остаётся пустая папка `uslugi/` без
+`index.html`. Из-за этого запрос `/uslugi/` сервер отдаёт как **403 Forbidden**, хотя
+`/uslugi` открывается нормально. В карту попадает ровно та форма адреса, которая
 открывается и совпадает с `canonical` на странице.
 
 В карту не попали страницы с `noindex` (`/vhod`, `/moi-zakazy`, `/zayavka/otpravleno`, страница 404)
