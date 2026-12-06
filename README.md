@@ -93,8 +93,9 @@ docker compose ps
 | GET | `/api/services/{slug}` | одна услуга |
 | GET | `/api/masters` | список мастеров |
 | GET | `/api/masters/{slug}` | один мастер |
+| GET | `/api/orders?email=` | заявки только этой почты (без `email` — 422) |
 | POST | `/api/orders` | заявка: имя, почта, запрос, услуга, согласие на обработку данных |
-| POST | `/api/auth/login` | вход (в демо-режиме отвечает 503) |
+| POST | `/api/auth/login` | вход через Supabase Auth (без Supabase — демо-режим, `mode: "demo"`) |
 
 Все ответы `/api/*` отдаются с заголовком `X-Robots-Tag: noindex, nofollow`.
 

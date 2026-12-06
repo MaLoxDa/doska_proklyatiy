@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
+from pydantic import EmailStr
 
 from ..schemas import ErrorResponse, OrderCreate, OrderCreated, OrderOut
 from ..store import Store, get_store
@@ -14,10 +15,24 @@ router = APIRouter(prefix="/orders", tags=["orders"])
 @router.get(
     "",
     response_model=list[OrderOut],
-    summary="Список заявок",
+    summary="Заявки одного клиента",
+    responses={
+        422: {
+            "model": ErrorResponse,
+            "description": "Не передана или некорректна почта клиента",
+        }
+    },
 )
-def list_orders(store: Store = Depends(get_store)) -> list[OrderOut]:
-    return [OrderOut(**order) for order in store.list_orders()]
+def list_orders(
+    email: EmailStr = Query(..., description="Почта клиента, чьи заявки нужно показать"),
+    store: Store = Depends(get_store),
+) -> list[OrderOut]:
+    """Отдаёт только заявки указанной почты.
+
+    Без параметра email эндпоинт отвечает 422: чужие заявки через него не читаются,
+    иначе личный кабинет превращался бы в публичный список клиентов.
+    """
+    return [OrderOut(**order) for order in store.list_orders(str(email))]
 
 @router.post(
     "",

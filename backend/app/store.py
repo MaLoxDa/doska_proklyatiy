@@ -226,6 +226,13 @@ def _short_text(text: str, limit: int = 70) -> str:
         sentence = sentence[: limit - 1].rstrip() + "…"
     return sentence
 
+def _only_client(rows: list[dict[str, Any]], email: str | None) -> list[dict[str, Any]]:
+    """Оставляет заявки только того клиента, чья почта передана. Без почты — пусто."""
+    if not email:
+        return []
+    wanted = email.strip().lower()
+    return [row for row in rows if str(row.get("email", "")).strip().lower() == wanted]
+
 def _service_payload(row: dict[str, Any], master_slugs: dict[Any, str] | None = None) -> dict[str, Any] | None:
     title = str(row.get("title") or "").strip()
     slug = row.get("slug") or (_slugify(title) if title else "") or (
@@ -478,7 +485,7 @@ class Store:
         with self._orders_lock:
             return [dict(order) for order in self._mock_orders]
 
-    def list_orders(self) -> list[dict[str, Any]]:
+    def list_orders(self, email: str | None = None) -> list[dict[str, Any]]:
         client = self.client
         if client is not None:
             try:
@@ -518,7 +525,7 @@ class Store:
                     ):
                         messages.setdefault(message["order_id"], message["text"])
 
-                    return [
+                    rows = [
                         {
                             "id": order["id"],
                             "name": (users.get(order.get("client_id")) or {}).get("full_name") or "",
@@ -529,13 +536,14 @@ class Store:
                         }
                         for order in orders
                     ]
+                    return _only_client(rows, email)
                 return []
             except Exception:
                 logger.exception("Не удалось прочитать заявки из Supabase — отдаём локальные")
 
         orders = self.mock_orders
         orders.reverse()
-        return orders
+        return _only_client(orders, email)
 
     def login(self, email: str, password: str) -> dict[str, Any]:
         client = self.client
