@@ -1,13 +1,29 @@
 from __future__ import annotations
 
+import json
 import logging
+import os
 import re
+import tempfile
 import threading
+from pathlib import Path
 from typing import Any
+
+try:  # блокировки файла есть только на Linux — на Windows остаётся threading
+    import fcntl
+except ImportError:  # pragma: no cover - Windows
+    fcntl = None  # type: ignore[assignment]
 
 from .config import Settings, get_settings
 
 logger = logging.getLogger(__name__)
+
+# Демо-хранилище заявок живёт в файле, а не в памяти процесса: uvicorn поднимает
+# два воркера, и заявка, созданная в одном, должна быть видна во втором.
+MOCK_ORDERS_PATH = Path(
+    os.environ.get("MOCK_ORDERS_PATH")
+    or (Path(tempfile.gettempdir()) / "doska-mock-orders.json")
+)
 
 MOCK_SERVICES: list[dict[str, Any]] = [
     {
@@ -301,8 +317,6 @@ class Store:
         self._client: Any = None
         self._client_ready = False
         self._client_lock = threading.Lock()
-        self._mock_orders: list[dict[str, Any]] = []
-        self._next_order_id = _FIRST_MOCK_ORDER_ID
         self._orders_lock = threading.Lock()
 
     @property
@@ -473,17 +487,46 @@ class Store:
 
         return str(order_id)
 
+    def _read_mock_orders(self) -> list[dict[str, Any]]:
+        try:
+            with MOCK_ORDERS_PATH.open(encoding="utf-8") as handle:
+                data = json.load(handle)
+        except FileNotFoundError:
+            return []
+        except (json.JSONDecodeError, OSError):
+            logger.warning("Файл демо-заявок повреждён, начинаю с пустого списка")
+            return []
+        if not isinstance(data, list):
+            return []
+        return [row for row in data if isinstance(row, dict)]
+
+    def _write_mock_orders(self, orders: list[dict[str, Any]]) -> None:
+        temp_path = MOCK_ORDERS_PATH.with_suffix(".tmp")
+        temp_path.write_text(json.dumps(orders, ensure_ascii=False, indent=2), encoding="utf-8")
+        temp_path.replace(MOCK_ORDERS_PATH)
+
     def _create_mock_order(self, row: dict[str, Any]) -> int:
         with self._orders_lock:
-            order_id = self._next_order_id
-            self._next_order_id += 1
-            self._mock_orders.append({"id": order_id, **row})
+            lock_path = MOCK_ORDERS_PATH.with_suffix(".lock")
+            with lock_path.open("a+") as lock_file:
+                if fcntl is not None:
+                    fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+                try:
+                    orders = self._read_mock_orders()
+                    order_id = max(
+                        [int(order.get("id", 0)) for order in orders] + [_FIRST_MOCK_ORDER_ID - 1]
+                    ) + 1
+                    orders.append({"id": order_id, **row})
+                    self._write_mock_orders(orders)
+                finally:
+                    if fcntl is not None:
+                        fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
             return order_id
 
     @property
     def mock_orders(self) -> list[dict[str, Any]]:
         with self._orders_lock:
-            return [dict(order) for order in self._mock_orders]
+            return self._read_mock_orders()
 
     def list_orders(self, email: str | None = None) -> list[dict[str, Any]]:
         client = self.client
@@ -537,7 +580,7 @@ class Store:
                         for order in orders
                     ]
                     return _only_client(rows, email)
-                return []
+                logger.info("В таблице orders пока нет строк — показываю демо-хранилище")
             except Exception:
                 logger.exception("Не удалось прочитать заявки из Supabase — отдаём локальные")
 

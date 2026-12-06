@@ -25,8 +25,9 @@ services:
     restart: unless-stopped
     environment:
       APP_ENV: production
-      SUPABASE_URL: ${SUPABASE_URL:-}
-      SUPABASE_KEY: ${SUPABASE_KEY:-}
+      # SUPABASE_URL и SUPABASE_KEY приходят из env_file ниже. Дублировать их
+      # через ${...} нельзя: пустая переменная хоста перекрыла бы .env,
+      # и бэкенд молча уходил бы в мок-режим.
     env_file:
       - ../.env
     expose:
